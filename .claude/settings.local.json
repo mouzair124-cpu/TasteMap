@@ -1,0 +1,14 @@
+{
+  "permissions": {
+    "allow": [
+      "Read(//Users/mohammedvalley/**)",
+      "Bash(/bin/cat \"/Users/mohammedvalley/Desktop/Food Web App/package.json\")",
+      "Bash(ls:*)",
+      "Bash(export:*)",
+      "Bash(cd:*)",
+      "Bash(lsof:*)",
+      "Bash(find:*)",
+      "Bash(open:*)"
+    ]
+  }
+}

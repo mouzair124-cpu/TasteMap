@@ -1,0 +1,1427 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Tastemap — Design Proposal: "Golden Plate"</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    /* ─────────────────────────────────────────────
+       DESIGN TOKENS — "Golden Plate" theme
+    ───────────────────────────────────────────── */
+    :root {
+      --color-primary:        #B45309;   /* amber-700 — deep saffron */
+      --color-primary-light:  #F59E0B;   /* amber-400 — bright accent */
+      --color-primary-hover:  #92400E;   /* amber-800 — pressed state */
+      --color-secondary:      #065F46;   /* emerald-800 — fresh herb */
+      --color-bg:             #FAFAF7;   /* warm off-white */
+      --color-card:           #FFFFFF;
+      --color-text:           #1C1917;   /* stone-900 */
+      --color-text-muted:     #78716C;   /* stone-500 */
+      --color-text-subtle:    #A8A29E;   /* stone-400 */
+      --color-border:         #E7E5E4;   /* stone-200 */
+      --color-border-light:   #F5F5F4;   /* stone-100 */
+      --color-success:        #059669;   /* emerald-600 */
+      --color-tag-bg:         #FEF3C7;   /* amber-100 */
+      --color-tag-text:       #92400E;   /* amber-800 */
+      --shadow-card:          0 1px 3px rgba(28,25,23,0.07), 0 4px 16px rgba(28,25,23,0.06);
+      --shadow-card-hover:    0 4px 8px rgba(28,25,23,0.09), 0 12px 32px rgba(28,25,23,0.10);
+      --shadow-nav:           0 -1px 0 rgba(28,25,23,0.06), 0 -4px 20px rgba(28,25,23,0.08);
+      --radius-card:          16px;
+      --radius-pill:          999px;
+      --radius-sm:            8px;
+      --font-heading:         'Playfair Display', Georgia, serif;
+      --font-body:            'Plus Jakarta Sans', system-ui, sans-serif;
+    }
+
+    /* ── Dark Mode Tokens ── */
+    .dark-mode {
+      --color-bg:             #1C1917;   /* stone-900 */
+      --color-card:           #292524;   /* stone-800 */
+      --color-text:           #F5F5F4;   /* stone-100 */
+      --color-text-muted:     #A8A29E;   /* stone-400 */
+      --color-text-subtle:    #78716C;   /* stone-500 */
+      --color-border:         #44403C;   /* stone-700 */
+      --color-border-light:   #3C3735;   /* stone-750 */
+      --color-tag-bg:         rgba(180,83,9,0.18);
+      --color-tag-text:       #FCD34D;   /* amber-300 */
+      --shadow-card:          0 1px 3px rgba(0,0,0,0.25), 0 4px 16px rgba(0,0,0,0.20);
+      --shadow-card-hover:    0 4px 8px rgba(0,0,0,0.30), 0 12px 32px rgba(0,0,0,0.25);
+      --shadow-nav:           0 -1px 0 rgba(255,255,255,0.05), 0 -4px 20px rgba(0,0,0,0.30);
+    }
+
+    /* ─────────────────────────────────────────────
+       RESET & BASE
+    ───────────────────────────────────────────── */
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--color-bg);
+      color: var(--color-text);
+      font-family: var(--font-body);
+      font-size: 15px;
+      line-height: 1.6;
+      transition: background 0.3s, color 0.3s;
+      -webkit-font-smoothing: antialiased;
+    }
+    img { display: block; max-width: 100%; }
+    a { text-decoration: none; color: inherit; }
+    button { cursor: pointer; border: none; background: none; font-family: inherit; }
+
+    /* ─────────────────────────────────────────────
+       LAYOUT SHELL
+    ───────────────────────────────────────────── */
+    .demo-wrapper {
+      display: flex;
+      gap: 48px;
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 24px 60px;
+    }
+    .demo-col {
+      flex: 1;
+      min-width: 0;
+    }
+    .demo-label {
+      font-family: var(--font-body);
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+      margin-bottom: 12px;
+      padding-bottom: 8px;
+      border-bottom: 2px solid var(--color-border);
+    }
+    .demo-device {
+      background: var(--color-bg);
+      border-radius: 24px;
+      border: 1.5px solid var(--color-border);
+      overflow: hidden;
+      box-shadow: 0 8px 40px rgba(0,0,0,0.10);
+      width: 375px;
+      max-width: 100%;
+      margin: 0 auto;
+    }
+
+    /* ─────────────────────────────────────────────
+       BANNER
+    ───────────────────────────────────────────── */
+    .banner {
+      background: linear-gradient(135deg, #1C1917 0%, #292524 100%);
+      color: #F5F5F4;
+      padding: 40px 48px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 24px;
+    }
+    .banner-title {
+      font-family: var(--font-heading);
+      font-size: 38px;
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+    }
+    .banner-title span { color: #F59E0B; }
+    .banner-subtitle {
+      margin-top: 10px;
+      font-size: 14px;
+      color: #A8A29E;
+      font-weight: 400;
+      max-width: 420px;
+      line-height: 1.6;
+    }
+    .banner-badge {
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #FCD34D;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      padding: 6px 14px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+    .toggle-btn {
+      background: rgba(245,158,11,0.15);
+      border: 1px solid rgba(245,158,11,0.3);
+      color: #FCD34D;
+      font-size: 13px;
+      font-weight: 500;
+      padding: 8px 18px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: all 0.2s;
+      font-family: var(--font-body);
+    }
+    .toggle-btn:hover { background: rgba(245,158,11,0.25); }
+
+    /* ─────────────────────────────────────────────
+       COLOR PALETTE STRIP
+    ───────────────────────────────────────────── */
+    .palette-section {
+      background: var(--color-card);
+      border-bottom: 1px solid var(--color-border);
+      padding: 24px 48px;
+    }
+    .palette-row {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      flex-wrap: wrap;
+    }
+    .palette-title {
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      color: var(--color-text-subtle);
+      min-width: 80px;
+    }
+    .swatch {
+      width: 36px;
+      height: 36px;
+      border-radius: 8px;
+      position: relative;
+      cursor: pointer;
+      transition: transform 0.15s;
+      border: 1px solid rgba(0,0,0,0.08);
+    }
+    .swatch:hover { transform: scale(1.15); }
+    .swatch-label {
+      font-size: 10px;
+      color: var(--color-text-subtle);
+      margin-top: 4px;
+      text-align: center;
+      font-family: monospace;
+    }
+    .swatch-group { text-align: center; }
+
+    /* ─────────────────────────────────────────────
+       NAVBAR — NEW
+    ───────────────────────────────────────────── */
+    .navbar {
+      background: rgba(250,250,247,0.92);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border-bottom: 1px solid var(--color-border);
+      padding: 0 20px;
+      height: 56px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      position: sticky;
+      top: 0;
+      z-index: 50;
+    }
+    .dark-mode .navbar {
+      background: rgba(28,25,23,0.92);
+    }
+    .navbar-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .navbar-logo-icon {
+      width: 30px;
+      height: 30px;
+      background: linear-gradient(135deg, #B45309, #F59E0B);
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .navbar-logo-text {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+    }
+    .navbar-logo-text span { color: var(--color-primary-light); }
+    .navbar-actions {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+    .navbar-icon-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: var(--color-text-muted);
+      transition: all 0.15s;
+      background: transparent;
+    }
+    .navbar-icon-btn:hover {
+      background: var(--color-border-light);
+      color: var(--color-text);
+    }
+    .avatar-sm {
+      width: 32px;
+      height: 32px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #B45309, #F59E0B);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      overflow: hidden;
+    }
+
+    /* ─────────────────────────────────────────────
+       FEED HEADER
+    ───────────────────────────────────────────── */
+    .feed-header {
+      padding: 20px 16px 8px;
+    }
+    .feed-title {
+      font-family: var(--font-heading);
+      font-size: 26px;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      color: var(--color-text);
+    }
+    .feed-tabs {
+      display: flex;
+      gap: 0;
+      margin-top: 14px;
+      border-bottom: 1px solid var(--color-border);
+    }
+    .feed-tab {
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      color: var(--color-text-subtle);
+      border-bottom: 2px solid transparent;
+      margin-bottom: -1px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .feed-tab.active {
+      color: var(--color-primary);
+      border-bottom-color: var(--color-primary);
+    }
+
+    /* ─────────────────────────────────────────────
+       FOOD CARD — NEW
+    ───────────────────────────────────────────── */
+    .feed-list {
+      padding: 12px 16px 100px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .food-card {
+      background: var(--color-card);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+      border: 1px solid var(--color-border-light);
+      transition: box-shadow 0.25s, transform 0.25s;
+    }
+    .food-card:hover {
+      box-shadow: var(--shadow-card-hover);
+      transform: translateY(-2px);
+    }
+    .card-author-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 14px 0;
+    }
+    .avatar-md {
+      width: 36px;
+      height: 36px;
+      border-radius: 999px;
+      overflow: hidden;
+      flex-shrink: 0;
+      background: linear-gradient(135deg, #B45309, #F59E0B);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 0 0 2px var(--color-card), 0 0 0 3.5px var(--color-primary-light);
+    }
+    .author-name {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .author-meta {
+      font-size: 11px;
+      color: var(--color-text-subtle);
+      margin-top: 1px;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+    }
+    .card-image-wrap {
+      position: relative;
+      margin-top: 10px;
+      aspect-ratio: 4/3;
+      overflow: hidden;
+    }
+    .card-image-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.4s ease;
+    }
+    .food-card:hover .card-image-wrap img {
+      transform: scale(1.03);
+    }
+    /* Gradient overlay on image bottom */
+    .card-image-wrap::after {
+      content: '';
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 60px;
+      background: linear-gradient(to top, rgba(28,25,23,0.35), transparent);
+      pointer-events: none;
+    }
+    .card-image-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      z-index: 2;
+    }
+    .price-pill {
+      background: rgba(28,25,23,0.65);
+      backdrop-filter: blur(8px);
+      color: white;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 4px 9px;
+      border-radius: 999px;
+      letter-spacing: 0.02em;
+    }
+    .card-body {
+      padding: 12px 14px 14px;
+    }
+    .card-dish-name {
+      font-family: var(--font-heading);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--color-text);
+      letter-spacing: -0.01em;
+      line-height: 1.3;
+      margin-bottom: 4px;
+    }
+    .card-desc {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      line-height: 1.5;
+      display: -webkit-box;
+      -webkit-line-clamp: 2;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+    }
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-top: 12px;
+      padding-top: 10px;
+      border-top: 1px solid var(--color-border-light);
+    }
+    .card-actions {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+    .action-btn {
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 12px;
+      font-weight: 500;
+      color: var(--color-text-muted);
+      padding: 5px 2px;
+      border-radius: 6px;
+      transition: all 0.15s;
+      cursor: pointer;
+    }
+    .action-btn:hover { color: var(--color-text); }
+    .action-btn.liked { color: #E11D48; }
+    .action-btn svg { width: 17px; height: 17px; }
+    .star-row {
+      display: flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .star {
+      width: 14px;
+      height: 14px;
+      fill: #F59E0B;
+    }
+    .star.empty { fill: var(--color-border); }
+    .star-text {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--color-text-muted);
+      margin-left: 2px;
+    }
+    /* Tag pills */
+    .tag-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      flex-wrap: wrap;
+    }
+    .tag {
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--color-tag-bg);
+      color: var(--color-tag-text);
+      letter-spacing: 0.01em;
+    }
+    .tag-green {
+      background: #D1FAE5;
+      color: #065F46;
+    }
+    .dark-mode .tag-green {
+      background: rgba(6,95,70,0.22);
+      color: #34D399;
+    }
+
+    /* ─────────────────────────────────────────────
+       BOTTOM NAV — NEW
+    ───────────────────────────────────────────── */
+    .bottom-nav {
+      position: sticky;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: rgba(250,250,247,0.92);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      box-shadow: var(--shadow-nav);
+      border-top: 1px solid var(--color-border);
+      display: flex;
+      align-items: center;
+      justify-content: space-around;
+      padding: 8px 0 12px;
+      z-index: 40;
+    }
+    .dark-mode .bottom-nav {
+      background: rgba(28,25,23,0.92);
+    }
+    .nav-item {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      padding: 4px 16px;
+      cursor: pointer;
+      transition: all 0.15s;
+      -webkit-tap-highlight-color: transparent;
+    }
+    .nav-item svg { width: 22px; height: 22px; transition: transform 0.15s; }
+    .nav-item:hover svg { transform: translateY(-1px); }
+    .nav-label {
+      font-size: 10px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--color-text-subtle);
+    }
+    .nav-item.active .nav-label { color: var(--color-primary); }
+    .nav-item.active svg { color: var(--color-primary); }
+    .nav-item svg { color: var(--color-text-subtle); }
+    /* FAB-style post button */
+    .nav-post-btn {
+      width: 46px;
+      height: 46px;
+      background: linear-gradient(135deg, #B45309 0%, #F59E0B 100%);
+      border-radius: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 14px rgba(180,83,9,0.45);
+      margin-top: -8px;
+      transition: transform 0.2s, box-shadow 0.2s;
+      cursor: pointer;
+    }
+    .nav-post-btn:hover {
+      transform: scale(1.07) translateY(-2px);
+      box-shadow: 0 6px 20px rgba(180,83,9,0.55);
+    }
+    .nav-post-btn svg { color: white; width: 22px; height: 22px; }
+
+    /* ─────────────────────────────────────────────
+       AUTH PAGE — NEW
+    ───────────────────────────────────────────── */
+    .auth-page {
+      min-height: 600px;
+      display: flex;
+      flex-direction: column;
+      padding: 0;
+    }
+    .auth-hero {
+      background: linear-gradient(160deg, #1C1917 0%, #292524 55%, #3D2B1F 100%);
+      padding: 36px 24px 28px;
+      text-align: center;
+      position: relative;
+      overflow: hidden;
+    }
+    .auth-hero::before {
+      content: '';
+      position: absolute;
+      width: 240px;
+      height: 240px;
+      background: radial-gradient(circle, rgba(245,158,11,0.15) 0%, transparent 70%);
+      top: -60px;
+      left: 50%;
+      transform: translateX(-50%);
+      pointer-events: none;
+    }
+    .auth-logo-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      margin-bottom: 16px;
+    }
+    .auth-logo-icon {
+      width: 44px;
+      height: 44px;
+      background: linear-gradient(135deg, #B45309, #F59E0B);
+      border-radius: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 16px rgba(180,83,9,0.4);
+    }
+    .auth-logo-text {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      font-weight: 700;
+      color: #F5F5F4;
+    }
+    .auth-logo-text span { color: #F59E0B; }
+    .auth-tagline {
+      font-size: 14px;
+      color: #78716C;
+      font-style: italic;
+      font-family: var(--font-heading);
+      margin-top: 2px;
+    }
+    .auth-form-area {
+      background: var(--color-card);
+      flex: 1;
+      padding: 28px 24px;
+    }
+    .auth-form-title {
+      font-family: var(--font-heading);
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 20px;
+    }
+    .form-field {
+      margin-bottom: 14px;
+    }
+    .form-label {
+      display: block;
+      font-size: 12px;
+      font-weight: 600;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      color: var(--color-text-muted);
+      margin-bottom: 6px;
+    }
+    .form-input {
+      width: 100%;
+      padding: 11px 14px;
+      background: var(--color-bg);
+      border: 1.5px solid var(--color-border);
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: var(--font-body);
+      color: var(--color-text);
+      transition: border-color 0.15s, box-shadow 0.15s;
+      outline: none;
+    }
+    .form-input:focus {
+      border-color: var(--color-primary-light);
+      box-shadow: 0 0 0 3px rgba(245,158,11,0.15);
+    }
+    .btn-primary {
+      width: 100%;
+      padding: 13px;
+      background: linear-gradient(135deg, #B45309 0%, #D97706 50%, #F59E0B 100%);
+      color: white;
+      font-size: 15px;
+      font-weight: 600;
+      border-radius: 12px;
+      border: none;
+      cursor: pointer;
+      font-family: var(--font-body);
+      letter-spacing: 0.01em;
+      margin-top: 4px;
+      transition: all 0.2s;
+      box-shadow: 0 4px 14px rgba(180,83,9,0.30);
+    }
+    .btn-primary:hover {
+      transform: translateY(-1px);
+      box-shadow: 0 6px 20px rgba(180,83,9,0.40);
+    }
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 18px 0;
+    }
+    .auth-divider::before,
+    .auth-divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--color-border);
+    }
+    .auth-divider span {
+      font-size: 12px;
+      color: var(--color-text-subtle);
+      white-space: nowrap;
+    }
+    .auth-switch {
+      text-align: center;
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-top: 14px;
+    }
+    .auth-switch a {
+      color: var(--color-primary);
+      font-weight: 600;
+    }
+
+    /* ─────────────────────────────────────────────
+       PROFILE PAGE
+    ───────────────────────────────────────────── */
+    .profile-cover {
+      height: 120px;
+      background: linear-gradient(135deg, #B45309 0%, #F59E0B 60%, #FCD34D 100%);
+      position: relative;
+    }
+    .profile-avatar-wrap {
+      position: absolute;
+      bottom: -22px;
+      left: 16px;
+    }
+    .profile-avatar {
+      width: 64px;
+      height: 64px;
+      border-radius: 999px;
+      background: linear-gradient(135deg, #065F46, #059669);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: white;
+      font-size: 22px;
+      font-weight: 700;
+      font-family: var(--font-heading);
+      border: 3px solid var(--color-card);
+      box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+    }
+    .profile-info {
+      padding: 32px 16px 16px;
+    }
+    .profile-name {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+    }
+    .profile-handle {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+    }
+    .profile-bio {
+      font-size: 13px;
+      color: var(--color-text-muted);
+      margin-top: 8px;
+      line-height: 1.5;
+    }
+    .profile-stats {
+      display: flex;
+      gap: 24px;
+      margin-top: 14px;
+      padding-top: 14px;
+      border-top: 1px solid var(--color-border-light);
+    }
+    .stat-item { text-align: center; }
+    .stat-value {
+      font-family: var(--font-heading);
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--color-text);
+      line-height: 1;
+    }
+    .stat-label {
+      font-size: 11px;
+      color: var(--color-text-subtle);
+      margin-top: 2px;
+    }
+    .btn-follow {
+      margin-top: 14px;
+      width: 100%;
+      padding: 10px;
+      background: var(--color-primary);
+      color: white;
+      font-size: 14px;
+      font-weight: 600;
+      border-radius: 10px;
+      transition: all 0.15s;
+      font-family: var(--font-body);
+    }
+    .btn-follow:hover {
+      background: var(--color-primary-hover);
+    }
+    .post-grid {
+      display: grid;
+      grid-template-columns: repeat(3,1fr);
+      gap: 2px;
+    }
+    .post-grid-item {
+      aspect-ratio: 1;
+      overflow: hidden;
+      background: var(--color-border);
+    }
+    .post-grid-item img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      transition: transform 0.3s;
+    }
+    .post-grid-item:hover img { transform: scale(1.05); }
+
+    /* ─────────────────────────────────────────────
+       SECTION LAYOUT
+    ───────────────────────────────────────────── */
+    .section {
+      max-width: 1280px;
+      margin: 0 auto;
+      padding: 40px 48px;
+    }
+    .section-title {
+      font-family: var(--font-heading);
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--color-text);
+      margin-bottom: 6px;
+    }
+    .section-sub {
+      font-size: 14px;
+      color: var(--color-text-muted);
+      margin-bottom: 24px;
+    }
+    .comparison-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+    }
+    .comparison-card {
+      background: var(--color-card);
+      border-radius: 16px;
+      border: 1px solid var(--color-border);
+      overflow: hidden;
+      box-shadow: var(--shadow-card);
+    }
+    .comp-header {
+      padding: 14px 20px;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .comp-header.before {
+      background: #F1F5F9;
+      color: #64748B;
+      border-bottom: 1px solid #E2E8F0;
+    }
+    .comp-header.after {
+      background: linear-gradient(90deg, rgba(180,83,9,0.08), rgba(245,158,11,0.06));
+      color: var(--color-primary);
+      border-bottom: 1px solid rgba(245,158,11,0.2);
+    }
+    .comp-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+    }
+    .comp-dot.red { background: #EF4444; }
+    .comp-dot.green { background: #22C55E; }
+    .comp-body { padding: 20px; }
+    .change-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 10px 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .change-item:last-child { border-bottom: none; }
+    .change-icon {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+    .change-icon.remove { background: #FEE2E2; }
+    .change-icon.add { background: #D1FAE5; }
+    .change-icon.update { background: #FEF3C7; }
+    .change-title {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .change-desc {
+      font-size: 12px;
+      color: var(--color-text-muted);
+      margin-top: 2px;
+      line-height: 1.4;
+    }
+
+    /* ─────────────────────────────────────────────
+       TYPOGRAPHY SHOWCASE
+    ───────────────────────────────────────────── */
+    .type-row {
+      display: flex;
+      align-items: baseline;
+      gap: 20px;
+      padding: 12px 0;
+      border-bottom: 1px solid var(--color-border-light);
+    }
+    .type-meta {
+      min-width: 180px;
+      font-size: 11px;
+      color: var(--color-text-subtle);
+      font-family: monospace;
+    }
+    .type-sample { flex: 1; }
+
+    /* ─────────────────────────────────────────────
+       COMPONENT TOKENS
+    ───────────────────────────────────────────── */
+    .token-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(200px,1fr));
+      gap: 12px;
+      margin-top: 16px;
+    }
+    .token-card {
+      background: var(--color-card);
+      border: 1px solid var(--color-border);
+      border-radius: 10px;
+      padding: 14px;
+    }
+    .token-name {
+      font-size: 11px;
+      font-family: monospace;
+      color: var(--color-primary);
+      margin-bottom: 4px;
+    }
+    .token-value {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--color-text);
+    }
+    .token-desc {
+      font-size: 11px;
+      color: var(--color-text-subtle);
+      margin-top: 3px;
+    }
+
+    /* ─────────────────────────────────────────────
+       RESPONSIVE
+    ───────────────────────────────────────────── */
+    @media (max-width: 900px) {
+      .demo-wrapper { flex-direction: column; align-items: center; }
+      .comparison-grid { grid-template-columns: 1fr; }
+      .banner { padding: 28px 24px; }
+      .section { padding: 28px 20px; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- ────────────────── BANNER ────────────────── -->
+<div class="banner">
+  <div>
+    <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px;">
+      <span class="banner-badge">Design Proposal</span>
+    </div>
+    <div class="banner-title">Tastemap — <span>"Golden Plate"</span></div>
+    <p class="banner-subtitle">A redesign built around a culinary magazine aesthetic — warm, editorial, and food-forward. Same concept, elevated design language.</p>
+  </div>
+  <button class="toggle-btn" onclick="toggleDark()">Toggle Dark Mode</button>
+</div>
+
+<!-- ────────────────── PALETTE ────────────────── -->
+<div class="palette-section">
+  <div class="palette-row">
+    <span class="palette-title">Color System</span>
+    <div class="swatch-group"><div class="swatch" style="background:#B45309;"></div><div class="swatch-label">#B45309</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#D97706;"></div><div class="swatch-label">#D97706</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#F59E0B;"></div><div class="swatch-label">#F59E0B</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#FCD34D;"></div><div class="swatch-label">#FCD34D</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#065F46;"></div><div class="swatch-label">#065F46</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#059669;"></div><div class="swatch-label">#059669</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#1C1917;"></div><div class="swatch-label">#1C1917</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#78716C;"></div><div class="swatch-label">#78716C</div></div>
+    <div class="swatch-group"><div class="swatch" style="background:#FAFAF7;border:1px solid #E7E5E4;"></div><div class="swatch-label">#FAFAF7</div></div>
+  </div>
+</div>
+
+<!-- ────────────────── DEVICE MOCKUPS ────────────────── -->
+<div class="demo-wrapper">
+
+  <!-- Column 1: Feed -->
+  <div class="demo-col">
+    <div class="demo-label">Feed Page</div>
+    <div class="demo-device">
+      <!-- Navbar -->
+      <nav class="navbar">
+        <div class="navbar-logo">
+          <div class="navbar-logo-icon">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+            </svg>
+          </div>
+          <span class="navbar-logo-text">Taste<span>map</span></span>
+        </div>
+        <div class="navbar-actions">
+          <button class="navbar-icon-btn">
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/>
+            </svg>
+          </button>
+          <div class="avatar-sm">S</div>
+        </div>
+      </nav>
+
+      <!-- Feed content -->
+      <div class="feed-header">
+        <h1 class="feed-title">Discover</h1>
+        <div class="feed-tabs">
+          <div class="feed-tab active">Following</div>
+          <div class="feed-tab">For You</div>
+          <div class="feed-tab">Nearby</div>
+        </div>
+      </div>
+
+      <!-- Cards -->
+      <div class="feed-list">
+
+        <!-- Card 1 -->
+        <div class="food-card">
+          <div class="card-author-row">
+            <div class="avatar-md">S</div>
+            <div>
+              <div class="author-name">Sarah Chen</div>
+              <div class="author-meta">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Nobu, London · 2h
+              </div>
+            </div>
+          </div>
+          <div class="card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=400&q=80" alt="Black Cod Miso">
+            <div class="card-image-badge">
+              <span class="price-pill">£££</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tag-row">
+              <span class="tag">Japanese</span>
+              <span class="tag tag-green">Gluten-free</span>
+            </div>
+            <h3 class="card-dish-name" style="margin-top:8px;">Black Cod Miso</h3>
+            <p class="card-desc">Silky, buttery perfection. The miso marinade is unlike anything I've tasted — caramelised edges with melt-in-mouth texture.</p>
+            <div class="card-footer">
+              <div class="star-row">
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span class="star-text">5.0</span>
+              </div>
+              <div class="card-actions">
+                <div class="action-btn liked">
+                  <svg viewBox="0 0 24 24" fill="currentColor"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span>48</span>
+                </div>
+                <div class="action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>12</span>
+                </div>
+                <div class="action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Card 2 -->
+        <div class="food-card">
+          <div class="card-author-row">
+            <div class="avatar-md" style="background:linear-gradient(135deg,#065F46,#059669)">M</div>
+            <div>
+              <div class="author-name">Marcus Adeyemi</div>
+              <div class="author-meta">
+                <svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+                Dishoom, Edinburgh · 5h
+              </div>
+            </div>
+          </div>
+          <div class="card-image-wrap">
+            <img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=400&q=80" alt="Chicken Ruby">
+            <div class="card-image-badge">
+              <span class="price-pill">££</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="tag-row">
+              <span class="tag">Indian</span>
+              <span class="tag">Spicy</span>
+            </div>
+            <h3 class="card-dish-name" style="margin-top:8px;">Chicken Ruby</h3>
+            <p class="card-desc">Deep, smoky curry with a complexity that builds beautifully. The Irani chai to follow is a must.</p>
+            <div class="card-footer">
+              <div class="star-row">
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <svg class="star empty" viewBox="0 0 24 24"><path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"/></svg>
+                <span class="star-text">4.0</span>
+              </div>
+              <div class="card-actions">
+                <div class="action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z"/></svg>
+                  <span>31</span>
+                </div>
+                <div class="action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg>
+                  <span>7</span>
+                </div>
+                <div class="action-btn">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><line x1="8.59" y1="13.51" x2="15.42" y2="17.49"/><line x1="15.41" y1="6.51" x2="8.59" y2="10.49"/></svg>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+      </div>
+
+      <!-- Bottom Nav -->
+      <div class="bottom-nav">
+        <div class="nav-item active">
+          <svg viewBox="0 0 24 24" fill="currentColor"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg>
+          <span class="nav-label">Feed</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.35-4.35"/></svg>
+          <span class="nav-label">Search</span>
+        </div>
+        <div>
+          <div class="nav-post-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+          </div>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"/><circle cx="12" cy="10" r="3"/></svg>
+          <span class="nav-label">Map</span>
+        </div>
+        <div class="nav-item">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+          <span class="nav-label">Profile</span>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Column 2: Login + Profile -->
+  <div class="demo-col" style="display:flex;flex-direction:column;gap:24px;">
+    <div class="demo-label">Login Page</div>
+    <div class="demo-device">
+      <div class="auth-page">
+        <div class="auth-hero">
+          <div class="auth-logo-wrap">
+            <div class="auth-logo-icon">
+              <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                <path d="M3 11l19-9-9 19-2-8-8-2z"/>
+              </svg>
+            </div>
+            <span class="auth-logo-text">Taste<span>map</span></span>
+          </div>
+          <p class="auth-tagline">Discover extraordinary meals.</p>
+        </div>
+        <div class="auth-form-area">
+          <h2 class="auth-form-title">Welcome back</h2>
+          <div class="form-field">
+            <label class="form-label">Email</label>
+            <input class="form-input" type="email" placeholder="you@example.com" value="sarah@example.com">
+          </div>
+          <div class="form-field">
+            <label class="form-label">Password</label>
+            <input class="form-input" type="password" value="••••••••">
+          </div>
+          <button class="btn-primary">Sign in</button>
+          <div class="auth-divider"><span>or continue with</span></div>
+          <p class="auth-switch">Don't have an account? <a href="#">Sign up</a></p>
+        </div>
+      </div>
+    </div>
+
+    <div class="demo-label">Profile Page</div>
+    <div class="demo-device">
+      <nav class="navbar">
+        <button class="navbar-icon-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15,18 9,12 15,6"/></svg>
+        </button>
+        <span style="font-family:var(--font-heading);font-size:16px;font-weight:600;color:var(--color-text);">Profile</span>
+        <button class="navbar-icon-btn">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="1"/><circle cx="19" cy="12" r="1"/><circle cx="5" cy="12" r="1"/></svg>
+        </button>
+      </nav>
+      <div>
+        <div class="profile-cover">
+          <div class="profile-avatar-wrap">
+            <div class="profile-avatar">S</div>
+          </div>
+        </div>
+        <div class="profile-info">
+          <div style="text-align:right;margin-bottom:8px;">
+            <button class="btn-follow" style="width:auto;padding:8px 20px;">Follow</button>
+          </div>
+          <div class="profile-name">Sarah Chen</div>
+          <div class="profile-handle">@schen_eats</div>
+          <p class="profile-bio">Food photographer & flavour chaser. Based in London. Writing about the dishes that stay with you.</p>
+          <div class="profile-stats">
+            <div class="stat-item">
+              <div class="stat-value">84</div>
+              <div class="stat-label">Posts</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">1.2k</div>
+              <div class="stat-label">Followers</div>
+            </div>
+            <div class="stat-item">
+              <div class="stat-value">320</div>
+              <div class="stat-label">Following</div>
+            </div>
+          </div>
+        </div>
+        <div class="post-grid">
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1504674900247-0877df9cc836?w=200&q=70" alt=""></div>
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1565557623262-b51c2513a641?w=200&q=70" alt=""></div>
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=200&q=70" alt=""></div>
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1482049016688-2d3e1b311543?w=200&q=70" alt=""></div>
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=200&q=70" alt=""></div>
+          <div class="post-grid-item"><img src="https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=200&q=70" alt=""></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+</div>
+
+<!-- ────────────────── WHAT CHANGES ────────────────── -->
+<div class="section">
+  <h2 class="section-title">What Changes</h2>
+  <p class="section-sub">A focused set of changes — big visual impact, minimal structural disruption.</p>
+  <div class="comparison-grid">
+    <div class="comparison-card">
+      <div class="comp-header before"><div class="comp-dot red"></div>Current Design</div>
+      <div class="comp-body">
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">System fonts only</div><div class="change-desc">No typographic personality — everything looks generic.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">Emoji as icons</div><div class="change-desc">🗺️ logo, ★ stars, emoji in navigation — blurry, inconsistent, inaccessible.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">Single orange accent (#FF6B35)</div><div class="change-desc">One-dimensional — no secondary accent, no semantic colour hierarchy.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">Cold dark mode (#0F0F0F)</div><div class="change-desc">Pure near-black clashes with the warm food-focused brand.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">shadow-sm cards</div><div class="change-desc">Flat, undifferentiated — cards don't feel like they belong to a premium food product.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">Plain gray-50 background</div><div class="change-desc">Cold undertone, no warmth, no personality.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon remove">✕</div>
+          <div><div class="change-title">Circular + button with no visual weight</div><div class="change-desc">Blends into nav, no clear primary action affordance.</div></div>
+        </div>
+      </div>
+    </div>
+    <div class="comparison-card">
+      <div class="comp-header after"><div class="comp-dot green"></div>Golden Plate Proposal</div>
+      <div class="comp-body">
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Playfair Display + Plus Jakarta Sans</div><div class="change-desc">Editorial serif headings + clean humanist body. Tastes like a food magazine.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Lucide SVG icons throughout</div><div class="change-desc">Consistent stroke-weight, accessible, scalable, theme-aware.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Amber-saffron palette + herb green</div><div class="change-desc">Deep amber primary (#B45309), bright saffron accent (#F59E0B), fresh herb green (#065F46) for dietary tags.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Warm stone dark mode</div><div class="change-desc">Stone-900 (#1C1917) and Stone-800 (#292524) — warm and on-brand in every lighting condition.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Layered warm shadow + hover lift</div><div class="change-desc">Cards have depth and rise on hover. Image gradient overlay adds editorial richness.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Warm off-white background (#FAFAF7)</div><div class="change-desc">Barely-there warmth that makes food photography pop instead of compete.</div></div>
+        </div>
+        <div class="change-item">
+          <div class="change-icon add">✓</div>
+          <div><div class="change-title">Rounded-square FAB post button</div><div class="change-desc">Gradient amber, raised with shadow, unmistakably the primary CTA.</div></div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────── TYPOGRAPHY ────────────────── -->
+<div class="section" style="padding-top:0;">
+  <h2 class="section-title">Typography Scale</h2>
+  <p class="section-sub">Two fonts, one voice.</p>
+  <div style="background:var(--color-card);border:1px solid var(--color-border);border-radius:16px;padding:24px;box-shadow:var(--shadow-card);">
+    <div class="type-row">
+      <span class="type-meta">Playfair Display / 32px / 700</span>
+      <span class="type-sample" style="font-family:'Playfair Display',serif;font-size:32px;font-weight:700;color:var(--color-text);line-height:1.2;">Page Headings</span>
+    </div>
+    <div class="type-row">
+      <span class="type-meta">Playfair Display / 20px / 700</span>
+      <span class="type-sample" style="font-family:'Playfair Display',serif;font-size:20px;font-weight:700;color:var(--color-text);">Dish Name / Card Title</span>
+    </div>
+    <div class="type-row">
+      <span class="type-meta">Playfair Display / 16px / 400 italic</span>
+      <span class="type-sample" style="font-family:'Playfair Display',serif;font-size:16px;font-style:italic;color:var(--color-text-muted);">Tagline / Quote Text</span>
+    </div>
+    <div class="type-row">
+      <span class="type-meta">Plus Jakarta Sans / 15px / 400</span>
+      <span class="type-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;color:var(--color-text);">Body text — post descriptions, bios, comments. Clear and readable at any size.</span>
+    </div>
+    <div class="type-row">
+      <span class="type-meta">Plus Jakarta Sans / 13px / 500</span>
+      <span class="type-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:13px;font-weight:500;color:var(--color-text-muted);">Secondary labels — timestamps, location, metadata</span>
+    </div>
+    <div class="type-row" style="border-bottom:none;">
+      <span class="type-meta">Plus Jakarta Sans / 11px / 700 caps</span>
+      <span class="type-sample" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:11px;font-weight:700;letter-spacing:0.1em;text-transform:uppercase;color:var(--color-text-subtle);">FORM LABELS · SECTION HEADERS · BADGES</span>
+    </div>
+  </div>
+</div>
+
+<!-- ────────────────── DESIGN TOKENS ────────────────── -->
+<div class="section" style="padding-top:0;">
+  <h2 class="section-title">Design Token Changes</h2>
+  <p class="section-sub">Minimal Tailwind config changes needed — no library swap required.</p>
+  <div class="token-grid">
+    <div class="token-card">
+      <div class="token-name">--color-primary</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div style="width:20px;height:20px;border-radius:4px;background:#FF6B35;"></div>
+        <span style="font-size:12px;color:var(--color-text-subtle);">#FF6B35</span>
+        <span style="font-size:12px;color:var(--color-text-subtle);">→</span>
+        <div style="width:20px;height:20px;border-radius:4px;background:#B45309;"></div>
+        <span style="font-size:12px;font-weight:600;color:var(--color-primary);">#B45309</span>
+      </div>
+      <div class="token-desc">Deeper, richer amber. More premium, more food-forward.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-name">--color-bg</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div style="width:20px;height:20px;border-radius:4px;background:#F9FAFB;border:1px solid #E5E7EB;"></div>
+        <span style="font-size:12px;color:var(--color-text-subtle);">#F9FAFB</span>
+        <span style="font-size:12px;color:var(--color-text-subtle);">→</span>
+        <div style="width:20px;height:20px;border-radius:4px;background:#FAFAF7;border:1px solid #E7E5E4;"></div>
+        <span style="font-size:12px;font-weight:600;color:var(--color-primary);">#FAFAF7</span>
+      </div>
+      <div class="token-desc">Barely perceptible warmth — just enough.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-name">--color-dark-bg</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div style="width:20px;height:20px;border-radius:4px;background:#0F0F0F;"></div>
+        <span style="font-size:12px;color:var(--color-text-subtle);">#0F0F0F</span>
+        <span style="font-size:12px;color:var(--color-text-subtle);">→</span>
+        <div style="width:20px;height:20px;border-radius:4px;background:#1C1917;"></div>
+        <span style="font-size:12px;font-weight:600;color:var(--color-primary);">#1C1917</span>
+      </div>
+      <div class="token-desc">Warm stone-900, not cold near-black.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-name">--color-dark-card</div>
+      <div style="display:flex;align-items:center;gap:8px;margin:6px 0;">
+        <div style="width:20px;height:20px;border-radius:4px;background:#1A1A1A;"></div>
+        <span style="font-size:12px;color:var(--color-text-subtle);">#1A1A1A</span>
+        <span style="font-size:12px;color:var(--color-text-subtle);">→</span>
+        <div style="width:20px;height:20px;border-radius:4px;background:#292524;"></div>
+        <span style="font-size:12px;font-weight:600;color:var(--color-primary);">#292524</span>
+      </div>
+      <div class="token-desc">Stone-800 — warm, cohesive dark card surface.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-name">--font-heading</div>
+      <div class="token-value" style="font-family:'Playfair Display',serif;font-size:16px;margin:4px 0;">Playfair Display</div>
+      <div class="token-desc">Elegant serif for all headings and dish names.</div>
+    </div>
+    <div class="token-card">
+      <div class="token-name">--font-body</div>
+      <div class="token-value" style="font-family:'Plus Jakarta Sans',sans-serif;font-size:15px;margin:4px 0;">Plus Jakarta Sans</div>
+      <div class="token-desc">Humanist sans — warm, readable, modern.</div>
+    </div>
+  </div>
+</div>
+
+<script>
+  function toggleDark() {
+    document.body.classList.toggle('dark-mode');
+  }
+</script>
+</body>
+</html>
